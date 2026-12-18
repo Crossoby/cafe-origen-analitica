@@ -319,9 +319,10 @@ El [informe de rendimiento](RENDIMIENTO.md) reúne la complejidad, las medicione
 
 `clientesRecurrentes` tardó 302,35 ms con 10.000 ventas. El reporte de las cuatro ciudades tardó 1,87 ms con el mismo historial. La prioridad es evitar que cada compra se compare con todas las siguientes. El informe propone cómo hacerlo y la función conserva los ciclos anidados de esta versión.
 
-### Revisión de un compañero
+### Revisión simulada (Minirreto 8)
 
-Pendiente de recibir una observación sobre el informe y registrar la respuesta.
+- **Observación:** ¿Lo del millón de ventas lo mediste o es un estimado? A ese ritmo alcanza hasta para ir por otro café, jajaja.
+- **Respuesta:** Medí 100.000 ventas en 51,493 segundos. Los 85 minutos y 49 segundos para un millón son una proyección cuadrática. El tiempo real puede variar por el costo de `includes`.
 
 ---
 
