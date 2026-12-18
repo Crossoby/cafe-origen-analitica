@@ -1,32 +1,42 @@
-const ventas = require("./datos.js");
-
 function ValorVenta(venta) {
     return venta.cantidad * venta.precio;
 }
 
-function TotalVendido(ventas) {
-    let i = 0;
-    for (const venta of ventas)
-        i += ValorVenta(venta)
-    return i
+function TotalVendido(ventas, contador) {
+    let total = 0;
+    for (const venta of ventas) {
+        if (contador) contador.operaciones++;
+        total += ValorVenta(venta);
+    }
+    return total;
+}
+
+function primeraVenta(ventas, contador) {
+    if (contador) contador.operaciones++;
+    return ventas[0] ?? null;
 }
 
 function unidadesVendidas(ventas) {
     let i = 0;
-    for (venta of ventas)
+    for (const venta of ventas)
         i += venta.cantidad
     return i
 }
 
 
-function ventaMayor(ventas) {
+function ventaMayor(ventas, contador) {
     let mayor = null;
     let valorMayor = 0;
 
     for (const venta of ventas) {
+        if (contador) contador.operaciones++;
         const valorActual = ValorVenta(venta);
 
-        if (mayor === null || valorActual > valorMayor) {
+        if (contador) contador.operaciones++;
+        const esPrimera = mayor === null;
+        if (!esPrimera && contador) contador.operaciones++;
+
+        if (esPrimera || valorActual > valorMayor) {
             mayor = venta;
             valorMayor = valorActual;
         }
@@ -52,7 +62,7 @@ function ventasDeCiudad(ventas, ciudad) {
     let arr = [];
     const buscada = ciudad.trim().toLowerCase();
 
-    for (venta of ventas) {
+    for (const venta of ventas) {
         if ((venta.ciudad.trim().toLowerCase()) == buscada) {
             arr.push(venta);
         }
@@ -60,23 +70,36 @@ function ventasDeCiudad(ventas, ciudad) {
     return TotalVendido(arr);
 }
 
-function TotalVendidoM(ventas) {
-    return ventas.reduce((acumulado, venta) => acumulado + ValorVenta(venta), 0);
+function TotalVendidoM(ventas, contador) {
+    return ventas.reduce((acumulado, venta) => {
+        if (contador) contador.operaciones++;
+        return acumulado + ValorVenta(venta);
+    }, 0);
 }
 
 function UnidadesVendidasM(ventas) {
     return ventas.reduce((acumulado, venta) => acumulado + venta.cantidad, 0)
 }
 
-function ventasDeCiudadM(ventas, ciudad) {
+function ventasDeCiudadM(ventas, ciudad, contador) {
     const buscada = ciudad.trim().toLowerCase();
-    const ventasFiltradas = ventas.filter((venta) => { if (venta.ciudad.trim().toLowerCase() === buscada) { return venta } });
-    return TotalVendidoM(ventasFiltradas)
+    const ventasFiltradas = ventas.filter((venta) => {
+        if (contador) {
+            contador.operaciones++; // Visita
+            contador.operaciones++; // Comparación de ciudades
+        }
+        return venta.ciudad.trim().toLowerCase() === buscada;
+    });
+    return TotalVendidoM(ventasFiltradas, contador);
 }
 
-function totalPorCiudad(ventas) {
-    const totalCiudades = { "Medellín": ventasDeCiudadM(ventas, "Medellín"), "Cali": ventasDeCiudadM(ventas, "Cali"), "Bogotá": ventasDeCiudadM(ventas, "Bogotá"), "Pereira": ventasDeCiudadM(ventas, "Pereira") }
-    return totalCiudades
+function totalPorCiudad(ventas, contador) {
+    return {
+        "Medellín": ventasDeCiudadM(ventas, "Medellín", contador),
+        "Cali": ventasDeCiudadM(ventas, "Cali", contador),
+        "Bogotá": ventasDeCiudadM(ventas, "Bogotá", contador),
+        "Pereira": ventasDeCiudadM(ventas, "Pereira", contador)
+    };
 }
 
 function unidadesPorProducto(ventas) {
@@ -109,30 +132,23 @@ function topProductosPorValor(ventas, k) {
         .slice(0, k);
 }
 
-module.exports = {
-    TotalVendido,
-    TotalVendidoM,
-    unidadesVendidas,
-    UnidadesVendidasM,
-    ventasDeCiudad,
-    ventasDeCiudadM
-};
-
-
-
 function ventasDelDia(ventas, fecha) {
     return ventas.filter((venta) => venta.fecha === fecha);
 }
 
-Object.assign(module.exports, {
-    ventasDelDia,
-    ticketPromedio,
-    ventaMayor,
+module.exports = {
     ValorVenta,
+    TotalVendido,
+    primeraVenta,
+    unidadesVendidas,
+    ventaMayor,
+    ticketPromedio,
+    ventasDeCiudad,
+    TotalVendidoM,
+    UnidadesVendidasM,
+    ventasDeCiudadM,
     totalPorCiudad,
     unidadesPorProducto,
-    topProductosPorValor
-});
-
-
-
+    topProductosPorValor,
+    ventasDelDia
+};

@@ -191,3 +191,34 @@ Al terminar el ciclo: `totalVendido(arr)` = 84000 + 42000 + 135000 + 95000 = 356
 | Prueba realizada | Agrupé las dos ventas por el texto original e imprimí los totales con `console.log`. Obtuve dos grupos de $26.000 y $52.000. Con `totalPorCiudad`, Bogotá fue el único grupo con ventas y sumó $78.000. | Imprimí el total y el número de ventas del día. Ambos eran 0. La división directa dio `NaN`, mientras que `ticketPromedio([])` devolvió 0. El 1 de septiembre, con ventas de $84.000 y $26.000, el promedio fue $55.000. |
 | Causa | Las cadenas difieren en mayúsculas y espacios. JavaScript las trata como claves distintas. | La división `0 / 0` produce `NaN`. |
 | Corrección | La versión actual ya usa `.trim().toLowerCase()` en `ventasDeCiudadM` y presenta un solo total bajo la clave `Bogotá`. | La versión actual de `ticketPromedio` ya devuelve 0 cuando el contador de ventas con cantidad positiva es 0. |
+
+
+---
+
+## Día 2. Análisis de algoritmos
+
+## 6. ¿Cuánto cuesta cada reporte? (Minirreto 5)
+
+### Predicción antes de medir
+
+Si paso de 100 a 1.000 ventas, espero que `TotalVendido`, `ventaMayor` y `totalPorCiudad` hagan unas 10 veces más trabajo. Las tres tienen que revisar todas las ventas. En cambio, `primeraVenta` debería hacer una sola lectura en los dos casos.
+
+Cuento una operación por cada visita a una venta y otra por cada comparación de datos. No cuento la condición de los ciclos ni las operaciones aritméticas.
+
+### Resultado de `node src/medir.js`
+
+| Ventas | TotalVendido | ventaMayor | totalPorCiudad | primeraVenta |
+| ---: | ---: | ---: | ---: | ---: |
+| 100 | 100 | 299 | 900 | 1 |
+| 1.000 | 1.000 | 2.999 | 9.000 | 1 |
+| 10.000 | 10.000 | 29.999 | 90.000 | 1 |
+| 100.000 | 100.000 | 299.999 | 900.000 | 1 |
+
+### ¿Se cumplió la predicción?
+
+Sí. Al multiplicar por 10 el número de ventas, las tres primeras columnas de operaciones crecieron unas 10 veces. La última se mantuvo en 1.
+
+- **`TotalVendido` — O(n)**. Visita cada venta una vez para acumular su valor.
+- **`ventaMayor` — O(n)**. Con al menos una venta hay n visitas y n comprobaciones de si `mayor` es nulo. La primera venta queda como referencia y solo se comparan los otros n − 1 valores. En total son 3n − 1 operaciones.
+- **`totalPorCiudad` — O(n)**. Cada uno de los cuatro filtros visita y compara n ventas. Al sumar los grupos con `reduce`, cada venta del generador se visita una vez más porque pertenece a una sola de esas ciudades. En total son 8n + n = 9n.
+- **`primeraVenta` — O(1)**. Lee directamente la posición 0 sin recorrer el historial.
