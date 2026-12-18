@@ -23,32 +23,36 @@ function resumen(registros) {
     };
 }
 
-const diaConVentas = "2026-09-01";
-const diaSinVentas = "2026-09-07";
+if (require.main === module) {
+    const diaConVentas = "2026-09-01";
+    const diaSinVentas = "2026-09-07";
 
-console.log("Café Origen v0.1");
-console.log("\n1. Resumen general");
-console.table({
-    "Todas las fechas": resumen(ventas),
-    [diaConVentas]: resumen(ventasDelDia(ventas, diaConVentas)),
-    [diaSinVentas]: resumen(ventasDelDia(ventas, diaSinVentas))
-});
+    console.log("Café Origen v0.2");
+    console.log("\n1. Resumen general");
+    console.table({
+        "Todas las fechas": resumen(ventas),
+        [diaConVentas]: resumen(ventasDelDia(ventas, diaConVentas)),
+        [diaSinVentas]: resumen(ventasDelDia(ventas, diaSinVentas))
+    });
 
-console.log("\n2. Ventas por ciudad");
-console.table(Object.entries(totalPorCiudad(ventas)).map(([ciudad, total]) => ({
-    Ciudad: ciudad,
-    "Total vendido": pesos(total)
-})));
+    console.log("\n2. Ventas por ciudad");
+    console.table(Object.entries(totalPorCiudad(ventas)).map(([ciudad, total]) => ({
+        Ciudad: ciudad,
+        "Total vendido": pesos(total)
+    })));
 
-console.log("\n3. Unidades por producto");
-console.table(Object.entries(unidadesPorProducto(ventas)).map(([producto, unidades]) => ({
-    Producto: producto,
-    Unidades: unidades
-})));
+    console.log("\n3. Unidades por producto");
+    console.table(Object.entries(unidadesPorProducto(ventas)).map(([producto, unidades]) => ({
+        Producto: producto,
+        Unidades: unidades
+    })));
 
-console.log("\n4. Top 3 de productos por valor");
-console.table(topProductosPorValor(ventas, 3).map(({ producto, valor }, indice) => ({
-    Puesto: indice + 1,
-    Producto: producto,
-    "Total vendido": pesos(valor)
-})));
+    console.log("\n4. Top 3 de productos por valor");
+    console.table(topProductosPorValor(ventas, 3).map(({ producto, valor }, indice) => ({
+        Puesto: indice + 1,
+        Producto: producto,
+        "Total vendido": pesos(valor)
+    })));
+}
+
+module.exports = { pesos, resumen };

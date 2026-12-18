@@ -1,4 +1,4 @@
-# Bitácora de Análisis - Café Origen v0.1
+# Bitácora de Análisis - Café Origen v0.2
 
 ## 1. Diccionario de datos (Minirreto 1)
 
@@ -308,3 +308,17 @@ Cuento la memoria adicional, incluido el resultado, sin contar el arreglo de ent
 ### Decisión
 
 Para consultar una ciudad dejé `totalCiudadUnaPasada` como `totalCiudad`. La cadena separa bien los pasos, pero el ciclo también es fácil de seguir y evita crear tres arreglos. Conservé las dos versiones para poder compararlas y mantuve el cálculo original de las cuatro ciudades en `totalPorCiudad`.
+
+---
+
+## 9. Informe de rendimiento (Minirreto 8)
+
+El [informe de rendimiento](RENDIMIENTO.md) reúne la complejidad, las mediciones y las proyecciones. Para repetir la prueba con 10.000 ventas se usa `node src/medir.js --informe`.
+
+### ¿Qué conviene mejorar primero?
+
+`clientesRecurrentes` tardó 302,35 ms con 10.000 ventas. El reporte de las cuatro ciudades tardó 1,87 ms con el mismo historial. La prioridad es evitar que cada compra se compare con todas las siguientes. El informe propone cómo hacerlo y la función conserva los ciclos anidados de esta versión.
+
+### Revisión de un compañero
+
+Pendiente de recibir una observación sobre el informe y registrar la respuesta.

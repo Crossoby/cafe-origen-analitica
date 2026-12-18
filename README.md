@@ -1,4 +1,4 @@
-# Café Origen v0.1
+# Café Origen v0.2
 
 Este proyecto analiza las ventas de Café Origen y muestra un reporte en pesos colombianos.
 
@@ -16,3 +16,16 @@ node src/reporte.js
 - ¿Cuánto se vendió en cada ciudad?
 - ¿Cuántas unidades se vendieron de cada producto?
 - ¿Cuáles fueron los tres productos con mayor valor total vendido?
+
+
+## Rendimiento
+
+Para ver la tabla de operaciones, los tiempos de clientes recurrentes y la comparación de los dos totales por ciudad, ejecuta lo siguiente.
+
+```sh
+node src/medir.js
+```
+
+Para medir todas las funciones con un mismo historial de 10.000 ventas, usa `node src/medir.js --informe`. Los datos se generan al azar y los tiempos varían entre ejecuciones.
+
+Consulta el [informe de rendimiento](RENDIMIENTO.md) y las pruebas de cada minirreto en la [bitácora](bitacora.md).
