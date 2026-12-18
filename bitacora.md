@@ -222,3 +222,56 @@ Sí. Al multiplicar por 10 el número de ventas, las tres primeras columnas de o
 - **`ventaMayor` — O(n)**. Con al menos una venta hay n visitas y n comprobaciones de si `mayor` es nulo. La primera venta queda como referencia y solo se comparan los otros n − 1 valores. En total son 3n − 1 operaciones.
 - **`totalPorCiudad` — O(n)**. Cada uno de los cuatro filtros visita y compara n ventas. Al sumar los grupos con `reduce`, cada venta del generador se visita una vez más porque pertenece a una sola de esas ciudades. En total son 8n + n = 9n.
 - **`primeraVenta` — O(1)**. Lee directamente la posición 0 sin recorrer el historial.
+
+---
+
+## 7. El reporte que se volvió lento (Minirreto 6)
+
+### Traza con las primeras cinco ventas
+
+Los clientes en orden son C01, C02, C03, C01 y C04. Cada venta se compara solo con las que están después.
+
+| Venta | Clientes con los que se compara | Comparaciones | Recurrentes al terminar |
+| --- | --- | ---: | --- |
+| 1 (C01) | C02, C03, C01, C04 | 4 | [C01] |
+| 2 (C02) | C03, C01, C04 | 3 | [C01] |
+| 3 (C03) | C01, C04 | 2 | [C01] |
+| 4 (C01) | C04 | 1 | [C01] |
+| 5 (C04) | Ninguno | 0 | [C01] |
+
+En total son 4 + 3 + 2 + 1 = 10 comparaciones entre ventas. Con n ventas son **n × (n − 1) / 2**. Al duplicar el historial, la cantidad de pares crece aproximadamente cuatro veces. Si domina ese trabajo, espero que el tiempo también se multiplique por cuatro.
+
+### Prueba con los datos del día 1
+
+Con las 12 ventas, `clientesRecurrentes(ventas)` devolvió **C01, C02 y C03**. C01 aparece en las ventas 1, 4 y 11, pero se agrega una sola vez. C02 aparece en la 2 y la 7, y C03 en la 3 y la 9.
+
+### Tiempos de ejecución
+
+Usé Node.js v26.13.0 y medí solo la llamada a la función con `console.time` y `console.timeEnd`. Después de una prueba de calentamiento con 2.000 ventas, tomé la mediana de tres pruebas por tamaño. Cada prueba usó datos nuevos del generador.
+
+| Ventas | Pares de ventas | Mediana (ms) | Frente al tamaño anterior |
+| ---: | ---: | ---: | ---: |
+| 1.000 | 499.500 | 2,983 | — |
+| 2.000 | 1.999.000 | 9,175 | 3,08 veces |
+| 4.000 | 7.998.000 | 33,016 | 3,60 veces |
+| 8.000 | 31.996.000 | 146,078 | 4,42 veces |
+| 16.000 | 127.992.000 | 911,570 | 6,24 veces |
+
+De 2.000 a 4.000 y de 4.000 a 8.000 ventas, el tiempo se acercó a cuatro veces el anterior. El último salto fue mayor. Los pares crecen como **O(n²)**, pero los tiempos también dependen de los datos aleatorios, del equipo y de cuánto tenga que buscar `includes`.
+
+### Estimación antes de probar 100.000 ventas
+
+Tomé como base los 911,57 ms de 16.000 ventas y multipliqué por el cuadrado de la proporción entre tamaños.
+
+- 100.000 ventas → 911,57 × (100.000 / 16.000)² ≈ **35,61 segundos**.
+- 1.000.000 de ventas → 911,57 × (1.000.000 / 16.000)² ≈ **59 minutos y 21 segundos**.
+
+Como la estimación para 100.000 fue menor a dos minutos, hice la prueba. Tardó **51,493 segundos** y encontró 26.711 clientes recurrentes. Fueron casi 16 segundos más de lo previsto. Al usar esta prueba como nueva referencia, un millón de ventas tomaría unos **85 minutos y 49 segundos** (51,493 × 10² segundos). El millón es una proyección.
+
+### Costo de `includes`
+
+Solo se ejecuta cuando coinciden los clientes del par. Si ya hay muchos recurrentes, puede revisar toda la lista para decidir si agrega uno más. En el peor caso eso eleva el tiempo a **O(n³)**. Por ejemplo, si muchos clientes aparecen dos veces y luego otro cliente concentra la mitad de las ventas, este último queda al final de una lista de tamaño proporcional a n. Sus compras forman una cantidad cuadrática de pares y cada coincidencia busca hasta el final.
+
+### Conclusión para la gerente
+
+Con 100.000 ventas, saber quién volvió a comprar tomó casi un minuto. Cada venta se compara con todas las que le siguen, incluso si ya sabemos que el cliente volvió. Al duplicar las ventas se hacen cerca de cuatro veces más comparaciones. Antes de abrir el nuevo canal conviene guardar qué clientes ya compraron para evitar esas búsquedas repetidas.

@@ -136,6 +136,21 @@ function ventasDelDia(ventas, fecha) {
     return ventas.filter((venta) => venta.fecha === fecha);
 }
 
+function clientesRecurrentes(ventas) {
+    const recurrentes = [];
+
+    for (let i = 0; i < ventas.length; i++) {
+        const cliente = ventas[i].cliente;
+        for (let j = i + 1; j < ventas.length; j++) {
+            if (cliente === ventas[j].cliente && !recurrentes.includes(cliente)) {
+                recurrentes.push(cliente);
+            }
+        }
+    }
+
+    return recurrentes;
+}
+
 module.exports = {
     ValorVenta,
     TotalVendido,
@@ -150,5 +165,6 @@ module.exports = {
     totalPorCiudad,
     unidadesPorProducto,
     topProductosPorValor,
-    ventasDelDia
+    ventasDelDia,
+    clientesRecurrentes
 };

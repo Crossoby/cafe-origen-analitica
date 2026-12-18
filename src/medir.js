@@ -1,5 +1,6 @@
 const { generarVentas } = require("./generador.js");
-const { TotalVendido, ventaMayor, totalPorCiudad, primeraVenta } = require("./analitica.js");
+const ventasDiaUno = require("./datos.js");
+const { TotalVendido, ventaMayor, totalPorCiudad, primeraVenta, clientesRecurrentes } = require("./analitica.js");
 
 function contarOperaciones(funcion, ventas) {
     const contador = { operaciones: 0 };
@@ -24,4 +25,18 @@ function medirOperaciones() {
     console.table(resultados);
 }
 
+function medirRecurrentes(n) {
+    const ventas = generarVentas(n);
+    const etiqueta = n + " ventas";
+
+    console.time(etiqueta);
+    clientesRecurrentes(ventas);
+    console.timeEnd(etiqueta);
+}
+
 medirOperaciones();
+console.log("Clientes recurrentes del día 1:", clientesRecurrentes(ventasDiaUno));
+
+for (const n of [1000, 2000, 4000, 8000, 16000]) {
+    medirRecurrentes(n);
+}
