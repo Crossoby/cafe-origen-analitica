@@ -1,8 +1,10 @@
 const assert = require("node:assert/strict");
+const ventasDiarias = require("./ventasDiarias.js");
 const ventas = require("./datos.js");
 const catalogo = require("./catalogo.js");
 const {
-    comboRegaloBruta, comboRegalo, productoEstrellaPorCiudad, primerClienteUnico
+    comboRegaloBruta, comboRegalo, productoEstrellaPorCiudad, primerClienteUnico,
+    mejorSemanaBruta, mejorSemana, parMasCercano
 } = require("./analitica.js");
 
 function probarCombos() {
@@ -28,6 +30,28 @@ function probarFrecuencias() {
     assert.equal(primerClienteUnico([ventas[0], ventas[3]]), null);
 }
 
+function probarSemanas() {
+    for (const calcular of [mejorSemanaBruta, mejorSemana]) {
+        assert.deepEqual(calcular(ventasDiarias, 7), { inicio: 24, total: 3670 });
+        assert.deepEqual(calcular([8, 5, 8], 1), { inicio: 1, total: 8 });
+        assert.deepEqual(calcular([8, 5, 8], 3), { inicio: 1, total: 21 });
+        assert.equal(calcular([8, 5, 8], 4), null);
+        assert.equal(calcular([], 7), null);
+        assert.equal(calcular([1], 0), null);
+    }
+}
+
+function probarPresupuestos() {
+    const original = [...catalogo];
+    assert.deepEqual(parMasCercano(catalogo, 100000), [catalogo[3], catalogo[5]]);
+    assert.deepEqual(parMasCercano(catalogo, 140000), [catalogo[2], catalogo[6]]);
+    assert.equal(parMasCercano(catalogo, 40000), null);
+    assert.equal(parMasCercano([], 100000), null);
+    assert.deepEqual(catalogo, original);
+}
+
 probarCombos();
 probarFrecuencias();
+probarSemanas();
+probarPresupuestos();
 console.log("Pruebas correctas.");

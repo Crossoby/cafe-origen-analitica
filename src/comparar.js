@@ -1,8 +1,10 @@
 const assert = require("node:assert/strict");
+const ventasDiarias = require("./ventasDiarias.js");
 const ventasDiaUno = require("./datos.js");
 const { generarVentas } = require("./generador.js");
 const {
-    clientesRecurrentes, clientesRecurrentesSet, clientesRecurrentesMap
+    clientesRecurrentes, clientesRecurrentesSet, clientesRecurrentesMap,
+    mejorSemanaBruta, mejorSemana
 } = require("./analitica.js");
 
 function comprobarClientes(ventas) {
@@ -40,4 +42,16 @@ function compararClientes() {
     }
 }
 
+function compararSemanas(dias) {
+    console.log("\nMejor semana entre", dias.length, "días");
+    const bruta = medir("Fuerza bruta", mejorSemanaBruta, dias, 7);
+    const ventana = medir("Ventana deslizante", mejorSemana, dias, 7);
+
+    assert.deepEqual(ventana, bruta);
+    console.log("Ambas coinciden", ventana);
+}
+
 compararClientes();
+compararSemanas(ventasDiarias);
+const diasAleatorios = Array.from({ length: 100000 }, () => Math.floor(Math.random() * 1000));
+compararSemanas(diasAleatorios);

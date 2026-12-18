@@ -405,3 +405,49 @@ En Cali hay un empate. La prensa aparece en la venta 3, antes que los otros prod
 `primerClienteUnico` usa el conteo de `comprasPorCliente` y vuelve a recorrer las ventas en su orden original. C01 aparece tres veces, C02 y C03 dos veces cada uno. El primero con una sola compra es **C04**, en la venta 5. Sin ventas o si todos repiten, devuelve `null`. Los dos recorridos toman O(n) en promedio y el Map guarda O(c) entradas para c clientes.
 
 Las pruebas de los combos, el empate y los arreglos vacíos se ejecutan con `node src/pruebas.js`.
+
+---
+
+## 12. La mejor racha y el presupuesto (Minirreto 11)
+
+### Ventana de siete días
+
+Los datos de septiembre vienen en miles de pesos. La posición 0 del arreglo representa el día 1. En un empate se conserva la primera semana. Si k no es un entero positivo o no hay suficientes días, las dos funciones devuelven `null`.
+
+| Ventana | Días dentro de la ventana | Sale | Entra | Total en miles |
+| --- | --- | ---: | ---: | ---: |
+| Del 1 al 7 | 320, 410, 280, 390, 510, 620, 700 | — | — | 3.230 |
+| Del 2 al 8 | 410, 280, 390, 510, 620, 700, 300 | 320 | 300 | 3.210 |
+| Del 3 al 9 | 280, 390, 510, 620, 700, 300, 290 | 410 | 290 | 3.090 |
+
+La mejor semana fue **del 24 al 30 de septiembre**. Sumó 440 + 500 + 590 + 650 + 720 + 400 + 370 = 3.670, es decir, **$3.670.000**.
+
+| Prueba con k = 7 | Fuerza bruta (ms) | Ventana (ms) | Inicio y total obtenidos con ambas |
+| --- | ---: | ---: | --- |
+| Septiembre | 0,075 | 0,038 | Día 24, total 3.670 |
+| 100.000 días aleatorios | 1,426 | 0,532 | Día 8.746, total 6.396 |
+
+`node src/comparar.js` usa el mismo arreglo para las dos versiones y compara el día y el total. Los datos aleatorios cambian entre ejecuciones.
+
+- `mejorSemanaBruta` suma k valores para cada una de las n − k + 1 posiciones. Cuesta O((n − k + 1) × k), acotado por O(nk). Con k fijo en 7 también es lineal, pero repite seis sumandos entre ventanas vecinas.
+- `mejorSemana` suma los primeros k días y después actualiza el total con una suma y una resta por movimiento. Toma O(n) incluso si k crece. Las dos versiones usan O(1) de memoria adicional.
+
+### Dos productos sin pasar el presupuesto
+
+Ordeno una copia del catálogo por precio. Para $100.000 los punteros empiezan en los filtros y el molino. Los precios de la tabla están en miles de pesos.
+
+| Izquierda | Derecha | Suma | Mejor hasta ahora | Movimiento |
+| ---: | ---: | ---: | ---: | --- |
+| 18 | 120 | 138 | — | Bajo la derecha. Incluso con el más barato, 120 se pasa. |
+| 18 | 95 | 113 | — | Bajo la derecha. Tampoco hay pareja para 95. |
+| 18 | 79 | 97 | 97 | Subo la izquierda. Con 18 ya logré su mayor suma posible. |
+| 26 | 79 | 105 | 97 | Bajo la derecha porque 79 se pasa con todos los que quedan. |
+| 26 | 45 | 71 | 97 | Subo la izquierda para acercarme al presupuesto. |
+| 35 | 45 | 80 | 97 | Subo la izquierda. Bajar el otro precio reduciría la suma. |
+| 42 | 45 | 87 | 97 | Subo la izquierda y los punteros se encuentran. |
+
+- **$100.000** → filtros y Origen Huila 1 kg por $97.000. Sobran $3.000.
+- **$140.000** → Origen Sierra 500 g y prensa francesa por $140.000.
+- **$40.000** → `null`. No alcanza para dos productos distintos.
+
+El recorrido con dos punteros cuesta O(p) porque cada movimiento descarta una posición. Ordenar los p productos cuesta O(p log p), así que ese es el costo total de `parMasCercano`. La copia usa O(p) de espacio y protege el orden original del catálogo.

@@ -278,6 +278,69 @@ function primerClienteUnico(ventas, compras = comprasPorCliente(ventas)) {
     return null;
 }
 
+function mejorSemanaBruta(dias, k) {
+    if (!Number.isInteger(k) || k < 1 || k > dias.length) return null;
+
+    let mejor = null;
+    for (let inicio = 0; inicio <= dias.length - k; inicio++) {
+        let total = 0;
+        for (let i = inicio; i < inicio + k; i++) {
+            total += dias[i];
+        }
+        if (mejor === null || total > mejor.total) {
+            mejor = { inicio: inicio + 1, total };
+        }
+    }
+
+    return mejor;
+}
+
+function mejorSemana(dias, k) {
+    if (!Number.isInteger(k) || k < 1 || k > dias.length) return null;
+
+    let total = 0;
+    for (let i = 0; i < k; i++) {
+        total += dias[i];
+    }
+
+    let mejor = { inicio: 1, total };
+    for (let i = k; i < dias.length; i++) {
+        total += dias[i] - dias[i - k];
+        if (total > mejor.total) {
+            mejor = { inicio: i - k + 2, total };
+        }
+    }
+
+    return mejor;
+}
+
+function parMasCercano(precios, presupuesto) {
+    const ordenados = [...precios].sort((a, b) => a.precio - b.precio);
+    let izquierda = 0;
+    let derecha = ordenados.length - 1;
+    let mejor = null;
+    let mejorSuma = -Infinity;
+
+    while (izquierda < derecha) {
+        const menor = ordenados[izquierda];
+        const mayor = ordenados[derecha];
+        const suma = menor.precio + mayor.precio;
+
+        if (suma > presupuesto) {
+            derecha--;
+        } else {
+            if (suma > mejorSuma) {
+                mejor = [menor, mayor];
+                mejorSuma = suma;
+            }
+            if (suma === presupuesto) break;
+            izquierda++;
+        }
+    }
+
+    return mejor;
+}
+
 module.exports = {
     ValorVenta,
     TotalVendido,
@@ -303,5 +366,8 @@ module.exports = {
     comboRegaloBruta,
     comboRegalo,
     productoEstrellaPorCiudad,
-    primerClienteUnico
+    primerClienteUnico,
+    mejorSemanaBruta,
+    mejorSemana,
+    parMasCercano
 };
