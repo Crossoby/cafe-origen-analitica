@@ -368,3 +368,40 @@ Con `node src/comparar.js --completa` se ordenan los resultados para comparar lo
 | 100.000 | 57.671 | 25,598 | 9,938 |
 
 Las tres versiones recibieron el mismo arreglo para cada tamaño. `console.time` midió solo el cálculo. Ambas versiones nuevas quedaron por debajo de 1.000 ms. Para el reporte elegí el Map porque conserva el orden de la primera compra y permite reutilizar los conteos para el cupón.
+
+---
+
+## 11. Combos de regalo y frecuencias (Minirreto 10)
+
+### Tarjeta de regalo
+
+La tarjeta debe cubrir dos productos distintos y no debe sobrar dinero. `comboRegaloBruta` prueba cada pareja una sola vez. Con p productos puede revisar p × (p − 1) / 2 parejas, así que tarda O(p²) y usa O(1) de espacio adicional.
+
+En `comboRegalo` busco cuánto falta para llegar al valor de la tarjeta. Consulto el Map **antes** de guardar el producto actual para evitar usarlo dos veces.
+
+| Producto | Precio | Faltan para $87.000 | Precios vistos antes de buscar | Resultado |
+| --- | ---: | ---: | --- | --- |
+| Origen Nariño 250 g | $26.000 | $61.000 | Ninguno | Guardo $26.000 |
+| Origen Huila 500 g | $42.000 | $45.000 | $26.000 | Guardo $42.000 |
+| Origen Sierra 500 g | $45.000 | $42.000 | $26.000 y $42.000 | Encuentro el Huila y devuelvo los dos productos |
+
+Para $61.000 se pueden llevar Origen Nariño 250 g y una taza de cerámica. Con $40.000 ambas soluciones devuelven `null`. Los dos productos más baratos suman $44.000. Con el Map hago una sola pasada, O(p) en tiempo promedio y O(p) en espacio.
+
+### Producto estrella por ciudad
+
+Cuento apariciones en las ventas, sin sumar unidades. Primero normalizo la ciudad y guardo un Map de productos con su frecuencia por cada ciudad. Después elijo la frecuencia mayor. En un empate conservo el primero que apareció porque recorro el Map en orden de inserción y solo reemplazo al ganador si la frecuencia es estrictamente mayor.
+
+| Ciudad | Producto | Apariciones |
+| --- | --- | ---: |
+| Medellín | Origen Huila 500 g | 2 |
+| Bogotá | Origen Nariño 250 g | 3 |
+| Cali | Prensa francesa | 1 |
+| Pereira | Origen Huila 500 g | 1 |
+
+En Cali hay un empate. La prensa aparece en la venta 3, antes que los otros productos. Con el historial vacío se obtiene `{}`. Si hay n ventas, como máximo hay n pares distintos de ciudad y producto. Contar y recorrer los grupos toma O(n) en promedio y hasta O(n) de memoria.
+
+### Primer cliente con una sola compra
+
+`primerClienteUnico` usa el conteo de `comprasPorCliente` y vuelve a recorrer las ventas en su orden original. C01 aparece tres veces, C02 y C03 dos veces cada uno. El primero con una sola compra es **C04**, en la venta 5. Sin ventas o si todos repiten, devuelve `null`. Los dos recorridos toman O(n) en promedio y el Map guarda O(c) entradas para c clientes.
+
+Las pruebas de los combos, el empate y los arreglos vacíos se ejecutan con `node src/pruebas.js`.

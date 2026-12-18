@@ -200,16 +200,82 @@ function comprasPorCliente(ventas) {
     return compras;
 }
 
-function clientesRecurrentesMap(ventas) {
+function clientesRecurrentesMap(ventas, compras = comprasPorCliente(ventas)) {
     const recurrentes = [];
 
-    for (const [cliente, cantidad] of comprasPorCliente(ventas)) {
+    for (const [cliente, cantidad] of compras) {
         if (cantidad > 1) {
             recurrentes.push(cliente);
         }
     }
 
     return recurrentes;
+}
+
+function comboRegaloBruta(catalogo, valor) {
+    for (let i = 0; i < catalogo.length; i++) {
+        for (let j = i + 1; j < catalogo.length; j++) {
+            if (catalogo[i].precio + catalogo[j].precio === valor) {
+                return [catalogo[i], catalogo[j]];
+            }
+        }
+    }
+
+    return null;
+}
+
+function comboRegalo(catalogo, valor) {
+    const vistos = new Map();
+
+    for (const producto of catalogo) {
+        const complemento = valor - producto.precio;
+        if (vistos.has(complemento)) {
+            return [vistos.get(complemento), producto];
+        }
+        vistos.set(producto.precio, producto);
+    }
+
+    return null;
+}
+
+function productoEstrellaPorCiudad(ventas) {
+    const ciudades = new Map();
+
+    for (const venta of ventas) {
+        const ciudad = venta.ciudad.trim().toLowerCase();
+        if (!ciudades.has(ciudad)) {
+            ciudades.set(ciudad, new Map());
+        }
+
+        const productos = ciudades.get(ciudad);
+        const cantidad = productos.get(venta.producto) ?? 0;
+        productos.set(venta.producto, cantidad + 1);
+    }
+
+    const estrellas = {};
+    for (const [ciudad, productos] of ciudades) {
+        const nombre = ciudad.charAt(0).toUpperCase() + ciudad.slice(1);
+        let mayor = 0;
+
+        for (const [producto, cantidad] of productos) {
+            if (cantidad > mayor) {
+                estrellas[nombre] = producto;
+                mayor = cantidad;
+            }
+        }
+    }
+
+    return estrellas;
+}
+
+function primerClienteUnico(ventas, compras = comprasPorCliente(ventas)) {
+    for (const { cliente } of ventas) {
+        if (compras.get(cliente) === 1) {
+            return cliente;
+        }
+    }
+
+    return null;
 }
 
 module.exports = {
@@ -233,5 +299,9 @@ module.exports = {
     totalCiudad: totalCiudadUnaPasada,
     clientesRecurrentesSet,
     comprasPorCliente,
-    clientesRecurrentesMap
+    clientesRecurrentesMap,
+    comboRegaloBruta,
+    comboRegalo,
+    productoEstrellaPorCiudad,
+    primerClienteUnico
 };
