@@ -275,3 +275,36 @@ Solo se ejecuta cuando coinciden los clientes del par. Si ya hay muchos recurren
 ### Conclusión para la gerente
 
 Con 100.000 ventas, saber quién volvió a comprar tomó casi un minuto. Cada venta se compara con todas las que le siguen, incluso si ya sabemos que el cliente volvió. Al duplicar las ventas se hacen cerca de cuatro veces más comparaciones. Antes de abrir el nuevo canal conviene guardar qué clientes ya compraron para evitar esas búsquedas repetidas.
+
+---
+
+## 8. Tiempo, memoria y cadenas de métodos (Minirreto 7)
+
+### ¿Dan el mismo resultado?
+
+Probé las dos funciones con el mismo arreglo de 10.000 ventas y la ciudad "Medellín". Las dos devolvieron **$485.475.000**. Al generar otro historial cambia el monto. Lo que debe mantenerse es que los dos resultados sean iguales. Con las ventas del día 1, buscar "  MEDELLÍN  " también dio $356.000 en ambos casos.
+
+| Función | Recorridos | Arreglos intermedios | Tiempo | Espacio adicional |
+| --- | --- | ---: | --- | --- |
+| `totalCiudadCadena` | 2 de n ventas y 2 de m coincidencias | 3 | O(n) | O(n) |
+| `totalCiudadUnaPasada` | 1 de n ventas | 0 | O(n) | O(1) |
+
+El primer `map` normaliza las ciudades en una copia de los registros. El `filter` deja las m ventas de la ciudad y el segundo `map` obtiene sus valores. El `reduce` solo suma. Son 2n + 2m visitas. Si todas las ventas corresponden a Medellín, se hacen 4n visitas. **O(4n) se simplifica a O(n)** porque 4 es una constante. Al duplicar los datos también se duplica el trabajo en ese caso.
+
+### ¿Dónde se usa memoria?
+
+Cuento la memoria adicional, incluido el resultado, sin contar el arreglo de entrada. Los campos de cada venta tienen tamaño acotado.
+
+| Funciones | Espacio | ¿Qué se guarda? |
+| --- | --- | --- |
+| `ValorVenta`, `primeraVenta`, `ventaMayor` | O(1) | Un valor o la referencia a una venta. |
+| `TotalVendido`, `TotalVendidoM`, `unidadesVendidas`, `UnidadesVendidasM`, `ticketPromedio`, `totalCiudadUnaPasada` | O(1) | Totales, contadores y la ciudad buscada cuando aplica. |
+| `ventasDeCiudad`, `ventasDeCiudadM`, `ventasDelDia` | O(n) en el peor caso | Una lista que puede contener todas las ventas. |
+| `totalPorCiudad` | O(n) en el peor caso | El resultado tiene cuatro claves fijas, pero cada llamada a `ventasDeCiudadM` crea una lista filtrada. |
+| `unidadesPorProducto`, `topProductosPorValor` | O(p) | Una clave por producto distinto. El ranking además crea listas de esos p productos y ordena una copia. Si todos son distintos, p = n. |
+| `clientesRecurrentes` | O(n) en el peor caso | Hasta la mitad de las ventas pueden corresponder a clientes distintos que compraron dos veces. |
+| `totalCiudadCadena`, `generarVentas` | O(n) | La cadena copia los registros y el generador construye las n ventas. |
+
+### Decisión
+
+Para consultar una ciudad dejé `totalCiudadUnaPasada` como `totalCiudad`. La cadena separa bien los pasos, pero el ciclo también es fácil de seguir y evita crear tres arreglos. Conservé las dos versiones para poder compararlas y mantuve el cálculo original de las cuatro ciudades en `totalPorCiudad`.

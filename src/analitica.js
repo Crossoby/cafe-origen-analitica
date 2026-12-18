@@ -151,6 +151,29 @@ function clientesRecurrentes(ventas) {
     return recurrentes;
 }
 
+function totalCiudadCadena(ventas, ciudad) {
+    const buscada = ciudad.trim().toLowerCase();
+
+    return ventas
+        .map((venta) => ({ ...venta, ciudad: venta.ciudad.trim().toLowerCase() }))
+        .filter((venta) => venta.ciudad === buscada)
+        .map(ValorVenta)
+        .reduce((total, valor) => total + valor, 0);
+}
+
+function totalCiudadUnaPasada(ventas, ciudad) {
+    const buscada = ciudad.trim().toLowerCase();
+    let total = 0;
+
+    for (const venta of ventas) {
+        if (venta.ciudad.trim().toLowerCase() === buscada) {
+            total += ValorVenta(venta);
+        }
+    }
+
+    return total;
+}
+
 module.exports = {
     ValorVenta,
     TotalVendido,
@@ -166,5 +189,8 @@ module.exports = {
     unidadesPorProducto,
     topProductosPorValor,
     ventasDelDia,
-    clientesRecurrentes
+    clientesRecurrentes,
+    totalCiudadCadena,
+    totalCiudadUnaPasada,
+    totalCiudad: totalCiudadUnaPasada
 };
