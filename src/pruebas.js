@@ -4,7 +4,8 @@ const ventas = require("./datos.js");
 const catalogo = require("./catalogo.js");
 const {
     comboRegaloBruta, comboRegalo, productoEstrellaPorCiudad, primerClienteUnico,
-    mejorSemanaBruta, mejorSemana, parMasCercano
+    mejorSemanaBruta, mejorSemana, parMasCercano, totalesSeptiembre,
+    clientesRecurrentesSet, clientesRecurrentesMap, comprasPorCliente, TotalVendido
 } = require("./analitica.js");
 
 function probarCombos() {
@@ -50,6 +51,20 @@ function probarPresupuestos() {
     assert.deepEqual(catalogo, original);
 }
 
+function probarReporte() {
+    const compras = comprasPorCliente(ventas);
+    assert.deepEqual(clientesRecurrentesMap(ventas, compras), ["C01", "C02", "C03"]);
+    assert.deepEqual(clientesRecurrentesSet(ventas).sort(), ["C01", "C02", "C03"]);
+    assert.equal(primerClienteUnico(ventas, compras), "C04");
+
+    const dias = totalesSeptiembre(ventas);
+    assert.equal(dias.length, 30);
+    assert.equal(dias[0], 110000);
+    assert.equal(dias[6], 0);
+    assert.equal(dias.reduce((total, valor) => total + valor, 0), TotalVendido(ventas));
+}
+
+probarReporte();
 probarCombos();
 probarFrecuencias();
 probarSemanas();

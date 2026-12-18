@@ -1,4 +1,4 @@
-# Bitácora de Análisis - Café Origen v0.2
+# Bitácora de Análisis - Café Origen v1.0
 
 ## 1. Diccionario de datos (Minirreto 1)
 
@@ -451,3 +451,34 @@ Ordeno una copia del catálogo por precio. Para $100.000 los punteros empiezan e
 - **$40.000** → `null`. No alcanza para dos productos distintos.
 
 El recorrido con dos punteros cuesta O(p) porque cada movimiento descarta una posición. Ordenar los p productos cuesta O(p log p), así que ese es el costo total de `parMasCercano`. La copia usa O(p) de espacio y protege el orden original del catálogo.
+
+---
+
+## 13. Lanzamiento de Café Origen v1.0 (Minirreto 12)
+
+### Integración
+
+El reporte conserva el resumen, los totales por ciudad, las unidades por producto y el top 3. Para las nuevas consultas elegí el Map de compras compartido, el conteo por ciudad, la búsqueda de complementos, la ventana de siete días y los dos punteros.
+
+La serie de septiembre del minirreto 11 cubre el mes completo. La uso cuando ejecuto `node src/reporte.js` porque las 12 ventas del día 1 solo cubren seis días. Al ejecutar `node src/reporte.js 100000`, la semana se calcula sumando las ventas generadas por día del mes. En ambos casos los valores se muestran en pesos.
+
+### Verificación del lanzamiento
+
+Comparé las cuatro secciones originales de la v0.1 y de la v1.0 usando el mismo historial en cada prueba. Coincidieron para 10.000 y 100.000 ventas. En la prueba del comando completo, con 100.000 ventas, se imprimieron las diez secciones en una mediana de 217,05 ms. Las condiciones y la comparación están en [RENDIMIENTO.md](RENDIMIENTO.md).
+
+### Recorrido de la semana
+
+| Minirreto | Qué quedó en el proyecto | Cómo se resolvió |
+| ---: | --- | --- |
+| 1 | Historial de 12 ventas | Identificación de campos, nombres de ciudades y cantidades en cero. |
+| 2 | Totales, unidades, promedio y venta mayor | Acumuladores, filtros, búsqueda del máximo y prueba con un arreglo vacío. |
+| 3 | Agrupaciones y ranking | Métodos de arreglo, diccionarios y ordenamiento de una copia. |
+| 4 | Reporte v0.1 | Integración de indicadores y comprobación de que los datos conservaron su orden y contenido. |
+| 5 | Generador y contador | Comparación del número de operaciones para cuatro tamaños de entrada. |
+| 6 | Diagnóstico de clientes recurrentes | Traza de pares, medición de tiempos y revisión del costo de `includes`. |
+| 7 | Total por ciudad en una pasada | Sustitución de arreglos intermedios por un acumulador. |
+| 8 | Informe v0.2 | Clasificación del costo en tiempo y memoria y priorización del reporte más lento. |
+| 9 | Clientes recurrentes en tiempo lineal | Dos conjuntos o un Map de frecuencias. El reporte reutiliza el Map. |
+| 10 | Combo, producto estrella y cupón | Búsqueda del precio complementario y conteo de apariciones. |
+| 11 | Mejor semana y pareja dentro del presupuesto | Ventana deslizante y punteros desde los extremos del catálogo ordenado. |
+| 12 | Reporte v1.0 | Integración, comparación con la primera versión y ejecución con datos generados. |

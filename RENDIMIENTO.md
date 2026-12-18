@@ -1,8 +1,55 @@
-# Café Origen v0.2 · Informe de rendimiento
+# Café Origen v1.0 · Informe de rendimiento
+
+## Comparación del reporte completo
+
+Con 100.000 ventas, el comando `node src/reporte.js 100000` mostró las diez secciones en **0,217 segundos** de mediana. El límite de la prueba es de cinco segundos.
+
+| Ventas | Reporte v0.1, 4 secciones | Reporte v1.0, 10 secciones | Comando v1.0 con generación y arranque |
+| ---: | ---: | ---: | ---: |
+| 10.000 | 31,07 ms | 41,66 ms | 125,10 ms |
+| 100.000 | 74,83 ms | 113,16 ms | 217,05 ms |
+
+Las dos primeras columnas de tiempos usan el mismo historial por tamaño. Para probar la [v0.1](https://github.com/Crossoby/cafe-origen-analitica/commit/12f29e0f997125d2e4ac22a26c508ec959ae40c2), se sustituyeron las 12 ventas en memoria antes de cargar el reporte original. Para la v1.0 se pasó el mismo arreglo a `mostrarReporte`. Se midió desde la carga del módulo hasta la última salida en consola, con los datos ya preparados. Las primeras cuatro secciones dieron resultados idénticos en ambas versiones.
+
+La última columna mide por separado el proceso completo desde la terminal, con datos nuevos en cada ejecución. Cada cifra es la mediana de cinco ejecuciones en procesos independientes con Node.js v26.13.0 y salida capturada. Los tiempos dependen del equipo.
+
+### Dónde se ganó tiempo
+
+La v1.0 tarda más en total porque entrega seis análisis adicionales. El reporte de recurrentes se incorporó en la v0.2, por eso la comparación de esa función se hace aparte. Con las mismas 100.000 ventas, la original tardó 57,671 segundos, el Set tardó 25,598 ms y el Map tardó 9,938 ms. La [bitácora](bitacora.md) incluye los tres tamaños de prueba.
+
+El reporte final cuenta las compras una sola vez y comparte el Map entre recurrentes y cupón. Las versiones por fuerza bruta se mantienen para comparar resultados. Ninguna se ejecuta al lanzar el reporte.
+
+## Complejidades de la v1.0
+
+Se usan n ventas, c clientes distintos, p productos distintos vendidos, q productos en el catálogo y d días. Los costos de Set y Map son promedios. El espacio incluye los resultados y excluye las entradas.
+
+| Función | Tiempo | Espacio | Justificación |
+| --- | --- | --- | --- |
+| `clientesRecurrentesSet` | O(n) | O(c) | Registra los clientes vistos y los que vuelven a comprar en dos conjuntos. |
+| `comprasPorCliente` | O(n) | O(c) | Actualiza un contador por venta. |
+| `clientesRecurrentesMap` | O(n) o bien O(c) con el conteo listo | O(c) | Revisa los contadores y guarda los códigos que superan una compra. |
+| `comboRegaloBruta` | O(q²) | O(1) | Prueba pares de posiciones distintas. Solo se usa en pruebas. |
+| `comboRegalo` | O(q) | O(q) | Busca el complemento de cada precio entre los ya vistos. |
+| `productoEstrellaPorCiudad` | O(n) | O(n) | Cuenta las ventas y recorre a lo sumo n pares distintos de ciudad y producto. |
+| `primerClienteUnico` | O(n) | O(c) o bien O(1) extra con el conteo listo | Busca en el orden de venta el primer código con frecuencia uno. |
+| `mejorSemanaBruta` | O((d − k + 1) × k) | O(1) | Vuelve a sumar cada bloque de k días. Solo se usa para comparar. |
+| `mejorSemana` | O(d) | O(1) | Reutiliza la suma anterior al desplazar la ventana. |
+| `parMasCercano` | O(q log q) | O(q) | Ordena una copia. Los punteros recorren como máximo q − 1 pares. |
+| `totalesSeptiembre` | O(n) | O(1) | Acumula cada venta en uno de los 30 días fijos de septiembre. |
+| `mostrarPar` | O(1) | O(1) | Imprime como máximo dos productos y su suma. |
+| `mostrarReporte` | O(n + p log p + q log q) | O(n + p + q) | Combina recorridos, ordena el ranking y el catálogo, y limita la salida de recurrentes a diez filas. |
+
+### Proyección de la versión final
+
+Con el catálogo y las ciudades fijos, el reporte crece de forma lineal con el historial. Tomando los 113,16 ms de 100.000 ventas y multiplicando por diez, un millón de ventas daría **1,13 s** de cálculo y presentación. Con el arranque y la generación, el mismo cálculo da **2,17 s**. Son estimaciones orientativas. Las pausas por memoria y el costo fijo de iniciar Node.js pueden cambiar la proporción.
+
+## Referencia del día 2 · v0.2
+
+Los resultados siguientes corresponden al diagnóstico previo a la optimización. La proyección de la función original de clientes recurrentes solo se aplica a esa versión.
 
 El reporte de clientes recurrentes es el primero que conviene mejorar. Con 10.000 ventas tardó **302,35 ms**. El reporte de las cuatro ciudades, el siguiente más lento entre los reportes del negocio, tardó **1,87 ms**. La diferencia se explica por la cantidad de pares de ventas que se revisan para encontrar clientes repetidos.
 
-## Mediciones con 10.000 ventas
+### Mediciones con 10.000 ventas
 
 Ejecuté `node src/medir.js --informe` con Node.js v26.13.0. Cada función tuvo una ejecución de calentamiento y cinco cronometradas con `performance.now()`. La tabla muestra la mediana en milisegundos. Los reportes usaron el mismo historial, con Medellín para la consulta de ciudad, el 1 de septiembre de 2026 para la fecha y tres puestos para el ranking. La generación de datos se midió por separado.
 
@@ -33,7 +80,7 @@ Ejecuté `node src/medir.js --informe` con Node.js v26.13.0. Cada función tuvo 
 | `resumen` | Prepara cuatro indicadores | O(n) | O(1) | Combina un número fijo de recorridos y devuelve tres importes y una cantidad. | 0,4562 |
 | `generarVentas` | Crea el historial de prueba | O(n) | O(n) | Construye n registros a partir de listas fijas. | 2,3772 |
 
-## Proyección
+### Proyección
 
 Pasar de 10.000 a 1.000.000 de ventas multiplica la entrada por 100. Mantengo las cuatro ciudades, los cinco productos y una distribución de compras similar a la del generador. Para una consulta constante uso el mismo tiempo. Para una lineal multiplico por 100. El ranking también sigue ese factor con el catálogo fijo. Si crece el catálogo, hay que considerar el costo de ordenar los p productos.
 
@@ -62,7 +109,7 @@ Pasar de 10.000 a 1.000.000 de ventas multiplica la entrada por 100. Mantengo la
 
 Para `clientesRecurrentes`, la proyección cuadrática desde 10.000 ventas es 302,3492 ms × 100². Hay una referencia más cercana al volumen esperado. La prueba real de 100.000 ventas tardó 51,493 s, lo que da **85 min 49 s** al multiplicar por 10². Para planear el trabajo usaría esta última cifra y dejaría margen. Una mayor concentración de compras en pocos clientes puede aumentar el costo de `includes`. Ninguna de las dos estimaciones garantiza un tiempo máximo.
 
-## Riesgos
+### Riesgos
 
 El orden considera primero cómo crece el trabajo, después la memoria adicional y finalmente los tiempos observados.
 
@@ -74,7 +121,7 @@ El orden considera primero cómo crece el trabajo, después la memoria adicional
 
 El generador es una herramienta de prueba. Reserva memoria para todo el historial antes de iniciar las mediciones de los reportes.
 
-## Plan de optimización
+### Plan de optimización del día 2
 
 En `clientesRecurrentes` se repiten dos preguntas para el mismo cliente. ¿Aparece en otra venta? ¿Ya quedó registrado como recurrente?
 

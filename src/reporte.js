@@ -1,7 +1,12 @@
-const ventas = require("./datos.js");
+const ventasDiaUno = require("./datos.js");
+const ventasDiarias = require("./ventasDiarias.js");
+const catalogo = require("./catalogo.js");
+const { generarVentas } = require("./generador.js");
 const {
     TotalVendidoM, UnidadesVendidasM, ticketPromedio, ventaMayor, ValorVenta,
-    totalPorCiudad, unidadesPorProducto, topProductosPorValor, ventasDelDia
+    totalPorCiudad, unidadesPorProducto, topProductosPorValor, ventasDelDia,
+    comprasPorCliente, clientesRecurrentesMap, productoEstrellaPorCiudad,
+    comboRegalo, primerClienteUnico, mejorSemana, parMasCercano, totalesSeptiembre
 } = require("./analitica.js");
 
 function pesos(valor) {
@@ -23,16 +28,16 @@ function resumen(registros) {
     };
 }
 
-if (require.main === module) {
-    const diaConVentas = "2026-09-01";
-    const diaSinVentas = "2026-09-07";
+function mostrarReporte(ventas, datosGenerados) {
+    const primerDia = "2026-09-01";
+    const septimoDia = "2026-09-07";
 
-    console.log("Café Origen v0.2");
+    console.log("Café Origen v1.0 |", ventas.length, "ventas");
     console.log("\n1. Resumen general");
     console.table({
         "Todas las fechas": resumen(ventas),
-        [diaConVentas]: resumen(ventasDelDia(ventas, diaConVentas)),
-        [diaSinVentas]: resumen(ventasDelDia(ventas, diaSinVentas))
+        [primerDia]: resumen(ventasDelDia(ventas, primerDia)),
+        [septimoDia]: resumen(ventasDelDia(ventas, septimoDia))
     });
 
     console.log("\n2. Ventas por ciudad");
@@ -53,6 +58,61 @@ if (require.main === module) {
         Producto: producto,
         "Total vendido": pesos(valor)
     })));
+
+    console.log("\n5. Clientes recurrentes");
+    const compras = comprasPorCliente(ventas);
+    const recurrentes = clientesRecurrentesMap(ventas, compras);
+    console.log("Total de clientes recurrentes:", recurrentes.length);
+    console.table(recurrentes.slice(0, 10).map((cliente) => ({
+        Cliente: cliente,
+        Compras: compras.get(cliente)
+    })));
+    if (recurrentes.length > 10) console.log("Se muestran los primeros 10.");
+
+    console.log("\n6. Producto estrella por ciudad");
+    console.table(Object.entries(productoEstrellaPorCiudad(ventas)).map(([ciudad, producto]) => ({
+        Ciudad: ciudad,
+        Producto: producto
+    })));
+
+    console.log("\n7. Combo de regalo de $87.000");
+    mostrarPar(comboRegalo(catalogo, 87000));
+
+    console.log("\n8. Cliente para el cupón");
+    console.log(primerClienteUnico(ventas, compras) ?? "Ningún cliente con una sola compra.");
+
+    console.log("\n9. Mejor semana de septiembre");
+    const dias = datosGenerados
+        ? totalesSeptiembre(ventas)
+        : ventasDiarias.map((miles) => miles * 1000);
+    console.log(datosGenerados ? "Ventas generadas" : "Serie mensual del minirreto 11");
+    const semana = mejorSemana(dias, 7);
+    console.log("Del", semana.inicio, "al", semana.inicio + 6, "por", pesos(semana.total));
+
+    console.log("\n10. Dos productos con un presupuesto de $100.000");
+    mostrarPar(parMasCercano(catalogo, 100000));
 }
 
-module.exports = { pesos, resumen };
+function mostrarPar(par) {
+    if (!par) {
+        console.log("No hay una combinación disponible.");
+        return;
+    }
+
+    const [primero, segundo] = par;
+    console.log(primero.nombre, "+", segundo.nombre, "=", pesos(primero.precio + segundo.precio));
+}
+
+if (require.main === module) {
+    const argumento = process.argv[2];
+    if (argumento === undefined) {
+        mostrarReporte(ventasDiaUno, false);
+    } else if (/^\d+$/.test(argumento) && Number.isSafeInteger(Number(argumento))) {
+        mostrarReporte(generarVentas(Number(argumento)), true);
+    } else {
+        console.error("Indica una cantidad entera de ventas mayor o igual a cero.");
+        process.exitCode = 1;
+    }
+}
+
+module.exports = { pesos, resumen, mostrarReporte };

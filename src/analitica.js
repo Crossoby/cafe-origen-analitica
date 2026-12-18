@@ -341,6 +341,17 @@ function parMasCercano(precios, presupuesto) {
     return mejor;
 }
 
+function totalesSeptiembre(ventas) {
+    const dias = Array(30).fill(0);
+
+    for (const venta of ventas) {
+        const dia = Number(venta.fecha.slice(-2));
+        dias[dia - 1] += ValorVenta(venta);
+    }
+
+    return dias;
+}
+
 module.exports = {
     ValorVenta,
     TotalVendido,
@@ -369,5 +380,6 @@ module.exports = {
     primerClienteUnico,
     mejorSemanaBruta,
     mejorSemana,
-    parMasCercano
+    parMasCercano,
+    totalesSeptiembre
 };
