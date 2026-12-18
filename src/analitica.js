@@ -174,6 +174,44 @@ function totalCiudadUnaPasada(ventas, ciudad) {
     return total;
 }
 
+function clientesRecurrentesSet(ventas) {
+    const vistos = new Set();
+    const recurrentes = new Set();
+
+    for (const { cliente } of ventas) {
+        if (vistos.has(cliente)) {
+            recurrentes.add(cliente);
+        } else {
+            vistos.add(cliente);
+        }
+    }
+
+    return [...recurrentes];
+}
+
+function comprasPorCliente(ventas) {
+    const compras = new Map();
+
+    for (const { cliente } of ventas) {
+        const cantidad = compras.has(cliente) ? compras.get(cliente) : 0;
+        compras.set(cliente, cantidad + 1);
+    }
+
+    return compras;
+}
+
+function clientesRecurrentesMap(ventas) {
+    const recurrentes = [];
+
+    for (const [cliente, cantidad] of comprasPorCliente(ventas)) {
+        if (cantidad > 1) {
+            recurrentes.push(cliente);
+        }
+    }
+
+    return recurrentes;
+}
+
 module.exports = {
     ValorVenta,
     TotalVendido,
@@ -192,5 +230,8 @@ module.exports = {
     clientesRecurrentes,
     totalCiudadCadena,
     totalCiudadUnaPasada,
-    totalCiudad: totalCiudadUnaPasada
+    totalCiudad: totalCiudadUnaPasada,
+    clientesRecurrentesSet,
+    comprasPorCliente,
+    clientesRecurrentesMap
 };

@@ -322,3 +322,49 @@ El [informe de rendimiento](RENDIMIENTO.md) reúne la complejidad, las medicione
 ### Revisión de un compañero
 
 Pendiente de recibir una observación sobre el informe y registrar la respuesta.
+
+---
+
+## Día 3. Estrategias de resolución
+
+## 10. Clientes recurrentes en tiempo lineal (Minirreto 9)
+
+### 1. Entender
+
+La entrada es un arreglo de ventas. La salida debe incluir una sola vez el código de cada cliente con dos o más compras. Importa cuántas veces aparece el código, no cuántas unidades compró en una venta. La meta es procesar 100.000 ventas en menos de un segundo sin cambiar el historial.
+
+### 2. Probar ejemplos
+
+| Clientes en orden de venta | Recurrentes esperados |
+| --- | --- |
+| Ninguno | Ninguno |
+| C01, C02 | Ninguno |
+| C01, C01, C01 | C01 |
+| C01, C02, C02, C01 | C01 y C02, en cualquier orden |
+
+### 3. Fuerza bruta
+
+`clientesRecurrentes` compara cada venta con las siguientes. Para 100.000 ventas revisa 4.999.950.000 pares. Esto cuesta O(n²) solo en comparaciones de pares y puede llegar a O(n³) al contar la búsqueda con `includes` del minirreto 6.
+
+### 4. Optimizar
+
+Al leer una venta basta con saber si el cliente ya compró. Para obtener también el número de compras conviene guardar un contador por código.
+
+### 5. Implementar
+
+- `clientesRecurrentesSet` guarda la primera aparición en `vistos`. A partir de la segunda, agrega el código a `recurrentes`, donde no se puede repetir.
+- `comprasPorCliente` cuenta las ventas en un `Map`. Luego `clientesRecurrentesMap` toma solo los códigos con más de una compra.
+
+Con c clientes distintos, las dos soluciones usan O(c) de memoria adicional, hasta O(n). A cambio se evitan las búsquedas repetidas. El Set recorre las ventas y el Map además revisa c contadores. Con consultas e inserciones de costo constante en promedio, ambas soluciones toman O(n) en promedio.
+
+### 6. Verificar y medir
+
+Con `node src/comparar.js --completa` se ordenan los resultados para comparar los códigos porque el Set conserva el orden de la segunda compra y el Map el de la primera. Las tres versiones coincidieron en C01, C02 y C03 con los datos del día 1 y en los 1.331 clientes recurrentes de una muestra de 5.000 ventas.
+
+| Ventas | Original (ms) | Set (ms) | Map (ms) |
+| ---: | ---: | ---: | ---: |
+| 1.000 | 2,377 | 0,146 | 0,063 |
+| 10.000 | 260,571 | 1,339 | 0,855 |
+| 100.000 | 57.671 | 25,598 | 9,938 |
+
+Las tres versiones recibieron el mismo arreglo para cada tamaño. `console.time` midió solo el cálculo. Ambas versiones nuevas quedaron por debajo de 1.000 ms. Para el reporte elegí el Map porque conserva el orden de la primera compra y permite reutilizar los conteos para el cupón.
